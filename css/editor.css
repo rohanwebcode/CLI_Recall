@@ -1,0 +1,586 @@
+/* Tampilan editor ala nano dan terminal simulasi (khusus area latihan kode/CLI). */
+.ed {
+  border: 1px solid var(--bd);
+  border-radius: var(--rad);
+  overflow: hidden;
+  margin: 8px 0 12px;
+  font-family: var(--mono);
+  font-size: var(--fs);
+  background: var(--ed);
+  box-shadow: var(--shadow-sm);
+}
+
+.ed:focus-within {
+  border-color: var(--acc-bd);
+  box-shadow: 0 0 0 3px var(--acc-soft);
+}
+
+.tb {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  background: #232836;
+  color: var(--tx);
+  border-bottom: 1px solid var(--bd);
+  font-size: 12.5px;
+}
+
+.tb b {
+  font-weight: 600;
+  color: var(--tx);
+}
+
+.tb span {
+  color: var(--mu);
+}
+
+.bd {
+  display: flex;
+  background: var(--ed);
+  overflow: hidden;
+}
+
+.gut,
+.gh,
+.ed textarea {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  font-family: var(--mono);
+  font-size: var(--fs);
+  line-height: 1.5;
+  padding: 8px;
+  background: transparent;
+  box-shadow: none;
+}
+
+.gut {
+  color: #5b6478;
+  text-align: right;
+  min-width: 3.5em;
+  overflow: hidden;
+  border-right: 1px solid var(--bd-soft);
+  user-select: none;
+  padding: 8px 6px;
+}
+
+.ed.has-hints .gut {
+  min-width: 4.8em;
+}
+
+.gl {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 5px;
+  height: calc(1.5 * var(--fs));
+  line-height: calc(1.5 * var(--fs));
+}
+
+.gn {
+  display: inline-block;
+  min-width: 1.6em;
+  text-align: right;
+}
+
+.hint-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(1.5 * var(--fs) - 2px);
+  height: calc(1.5 * var(--fs) - 2px);
+  max-width: 22px;
+  max-height: 22px;
+  padding: 0;
+  border-radius: 5px;
+  border: 1px solid var(--warn-bd);
+  background: var(--warn-soft);
+  color: var(--warn);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.14s, transform 0.12s, border-color 0.14s;
+}
+
+.hint-btn:hover,
+.hint-btn.active {
+  background: rgba(251, 191, 36, 0.28);
+  border-color: var(--warn);
+  transform: scale(1.06);
+}
+
+.hint-btn.done {
+  border-color: var(--ok-bd);
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+
+.hint-btn.done:hover,
+.hint-btn.done.active {
+  background: rgba(52, 211, 153, 0.26);
+  border-color: var(--ok);
+}
+
+.hint-pop {
+  background: #1a1f2c;
+  border-bottom: 1px solid var(--bd);
+  padding: 10px 14px;
+  font-family: var(--sans);
+}
+
+.hint-pop[hidden] {
+  display: none;
+}
+
+.hint-pop-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.hint-pop-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--warn);
+}
+
+.hint-pop-title.ok {
+  color: var(--ok);
+}
+
+.hint-pop-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.hint-pop-desc {
+  font-size: 12.5px;
+  color: var(--mu);
+  margin-bottom: 6px;
+}
+
+.hint-pop-code {
+  font-family: var(--mono);
+  font-size: 13px;
+  padding: 7px 10px;
+  background: var(--ed);
+  border: 1px solid var(--bd);
+  border-radius: 6px;
+  color: var(--tx);
+  margin: 0;
+}
+
+.wr {
+  position: relative;
+  flex: 1;
+}
+
+.gh,
+.ed textarea {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+  resize: none;
+  outline: 0;
+  white-space: pre;
+}
+
+.gh {
+  color: var(--gh);
+  overflow: hidden;
+  pointer-events: none;
+  word-break: normal;
+}
+
+.ed textarea {
+  color: var(--tx);
+  caret-color: var(--tx);
+  caret-shape: var(--cs);
+  caret-animation: var(--ca);
+}
+
+.ed textarea:focus {
+  border: 0;
+  box-shadow: none;
+}
+
+.st {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  color: var(--mu);
+  background: #12151d;
+  border-top: 1px solid var(--bd-soft);
+  font-size: 12px;
+}
+
+.ks {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  background: #1b202c;
+  border-top: 1px solid var(--bd);
+}
+
+.ks button {
+  background: transparent;
+  border: 0;
+  color: var(--tx-2);
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 400;
+  justify-content: flex-start;
+  text-align: left;
+  padding: 7px 10px;
+  border-radius: 0;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.ks button b {
+  color: #0f1117;
+  background: #cbd5e1;
+  padding: 1px 5px;
+  border-radius: 3px;
+  font-weight: 600;
+  margin-right: 4px;
+}
+
+.ks button:hover {
+  background: var(--pn-hover);
+  color: var(--tx);
+}
+
+.ti {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--ed);
+  border: 1px solid var(--bd);
+  border-radius: var(--rad);
+  padding: 12px 14px;
+  margin: 14px 0;
+  font-family: var(--mono);
+  font-size: 14px;
+  box-shadow: var(--shadow-sm);
+  transition: border-color 0.14s, box-shadow 0.14s;
+}
+
+.ti:focus-within {
+  border-color: var(--acc);
+  box-shadow: 0 0 0 3px var(--acc-soft);
+}
+
+.pt {
+  color: var(--ok);
+  white-space: nowrap;
+  font-weight: 500;
+}
+
+.tg {
+  position: absolute;
+  inset: 0;
+  padding: 0 4px;
+  line-height: 24px;
+  color: var(--gh);
+  pointer-events: none;
+  white-space: pre;
+  overflow: hidden;
+  font-family: var(--mono);
+  font-size: 14px;
+}
+
+#ti {
+  position: relative;
+  margin: 0;
+  background: transparent;
+  border: 0;
+  padding: 0 4px;
+  height: 24px;
+  line-height: 24px;
+  outline: 0;
+  box-shadow: none;
+  font-family: var(--mono);
+  font-size: 14px;
+  color: var(--tx);
+}
+
+#ti:focus {
+  border: 0;
+  box-shadow: none;
+}
+
+.lg {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--bd-soft);
+  font-family: var(--mono);
+  font-size: 13px;
+}
+
+.lg:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.lg pre {
+  margin-top: 6px;
+}
+
+.hist-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.hist-head strong {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--tx);
+}
+
+.hist-note {
+  font-size: 12px;
+  color: var(--mu);
+}
+
+#hist {
+  max-height: 360px;
+  overflow: auto;
+}
+
+/* Dialog Interaktif Biru Debian (debconf / whiptail) */
+.debconf-screen {
+  background: #0039a6;
+  border: 1px solid #3b82f6;
+  border-radius: var(--rad);
+  padding: 20px 22px 26px;
+  margin: 14px 0;
+  color: #ffffff;
+  font-family: var(--mono);
+  box-shadow: var(--shadow-md);
+}
+
+.debconf-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12.5px;
+  color: #dbeafe;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.35);
+  padding-bottom: 8px;
+  margin-bottom: 18px;
+}
+
+.debconf-box {
+  background: #002b80;
+  border: 2px solid #ffffff;
+  border-radius: 4px;
+  padding: 18px 20px;
+  max-width: 680px;
+  margin: 0 auto;
+  box-shadow: 8px 8px 0 rgba(0, 0, 0, 0.35);
+}
+
+.debconf-title {
+  display: inline-block;
+  background: #002b80;
+  color: #fef08a;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  margin-bottom: 12px;
+}
+
+.debconf-q {
+  font-size: 14.5px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: #ffffff;
+  margin-bottom: 14px;
+}
+
+.debconf-opts {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 14px;
+}
+
+.debconf-opt {
+  width: 100%;
+  justify-content: flex-start;
+  text-align: left;
+  background: transparent;
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 3px;
+  font-family: var(--mono);
+  font-size: 13.5px;
+  padding: 8px 12px;
+}
+
+.debconf-opt:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.debconf-opt.on,
+.debconf-opt:focus-visible {
+  background: #ffffff;
+  color: #002b80;
+  border-color: #ffffff;
+  font-weight: 700;
+  outline: none;
+}
+
+.debconf-input {
+  background: #001d5c;
+  color: #ffffff;
+  border: 2px solid #ffffff;
+  border-radius: 3px;
+  font-family: var(--mono);
+  font-size: 14px;
+  padding: 9px 12px;
+  margin: 0 0 12px;
+}
+
+.debconf-input:focus {
+  border-color: #fef08a;
+  box-shadow: 0 0 0 2px rgba(254, 240, 138, 0.35);
+}
+
+.debconf-hint {
+  font-size: 12.5px;
+  color: #fef08a;
+  background: rgba(0, 0, 0, 0.22);
+  padding: 6px 10px;
+  border-radius: 3px;
+  margin-bottom: 12px;
+}
+
+.debconf-btns {
+  display: flex;
+  justify-content: center;
+  margin-top: 8px;
+}
+
+.debconf-ok {
+  background: #ffffff;
+  color: #002b80;
+  border: 2px solid #ffffff;
+  border-radius: 3px;
+  font-family: var(--mono);
+  font-size: 13.5px;
+  font-weight: 700;
+  padding: 6px 26px;
+}
+
+.debconf-ok:hover {
+  background: #fef08a;
+  border-color: #fef08a;
+}
+
+/* Prompt CLI Berurutan (adduser / openssl / easy-rsa) */
+.pr-box {
+  background: var(--ed);
+  border: 1px solid var(--acc-bd);
+  border-radius: var(--rad);
+  padding: 14px 16px;
+  margin: 14px 0;
+  font-family: var(--mono);
+  font-size: 13.5px;
+  box-shadow: 0 0 0 3px var(--acc-soft);
+}
+
+.pr-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--acc-tx);
+  padding-bottom: 8px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid var(--bd-soft);
+}
+
+.pr-cmd {
+  margin-bottom: 8px;
+  color: var(--tx);
+}
+
+.pr-done {
+  color: var(--mu);
+  margin: 4px 0;
+}
+
+.pr-lbl {
+  color: var(--tx-2);
+  white-space: nowrap;
+}
+
+.pr-active {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.pr-active input {
+  position: relative;
+  margin: 0;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--bd-hi);
+  border-radius: 0;
+  padding: 0 4px;
+  height: 24px;
+  line-height: 24px;
+  font-family: var(--mono);
+  font-size: 13.5px;
+  color: var(--tx);
+  box-shadow: none;
+}
+
+.pr-active input:focus {
+  border-bottom-color: var(--acc-tx);
+  box-shadow: none;
+}
+
+.pr-hint {
+  margin-top: 8px;
+  font-family: var(--sans);
+  font-size: 12px;
+  color: var(--warn);
+}
+
+@media (max-width: 700px) {
+  .ks {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .ti {
+    font-size: 13px;
+    padding: 10px 12px;
+  }
+
+  .tg,
+  #ti {
+    font-size: 13px;
+  }
+}
